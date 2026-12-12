@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import "../styles/AboutSection.css";
+import "../styles/aboutSection.css";
 
 // Filmstrip images
 import strip1 from "../assets/image12.png";
