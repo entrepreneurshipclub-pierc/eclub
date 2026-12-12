@@ -4,7 +4,7 @@ import { toPng } from "html-to-image";
 import { authApi } from "../services/api";
 
 import eclubLogo from "../assets/eclub_logo.png";
-import piercLogo from "../assets/pierc.svg";
+import piercLogo from "../assets/PIERC.svg";
 
 function InstagramGlyph({ size = 14, color = "currentColor" }) {
   return (
