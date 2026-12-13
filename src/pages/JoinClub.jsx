@@ -346,7 +346,7 @@ export default function JoinClub() {
                 <span>
                   {submitting
                     ? "Registering..."
-                    : "Register & Get Virtual ID"}
+                    : "Register for E-Club "}
                 </span>
                 <span className="ec-auth-cta-icon" aria-hidden="true">
                   &rarr;
