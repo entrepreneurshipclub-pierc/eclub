@@ -4,7 +4,7 @@ import { toPng } from "html-to-image";
 import { authApi } from "../services/api";
 import { cdnUrl } from "../utils/cdnUrl";
 
-import piercLogo from "../assets/pierc.svg";
+import piercLogo from "../assets/PIERC.svg";
 
 const eclubLogo = cdnUrl("assets/eclub_logo.png");
 

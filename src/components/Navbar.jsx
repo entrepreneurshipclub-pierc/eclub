@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import "../styles/Navbar.css";
 import parulLogo from "../assets/parul_logo.png";
-import piercLogo from "../assets/PIERC.svg";
+import piercLogo from "../assets/pierc.svg";
 import eclubLogo from "../assets/eclub_logo.png";
 
 const NAV_LINKS = [
