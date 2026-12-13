@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   LayoutGrid,
@@ -29,6 +29,12 @@ import {
   Ticket,
   Info,
   X,
+  Pencil,
+  Lock,
+  RotateCcw,
+  Camera,
+  Upload,
+  Trash2,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { eventApi, attendanceApi, commApi, authApi } from "../../services/api";
@@ -641,6 +647,8 @@ export default function UserDashboard() {
     else setSearchParams({ tab: nextTab });
   };
 
+  const avatarFileInputRef = useRef(null);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [eventTypeFilter, setEventTypeFilter] = useState("ALL");
   const [overviewScheduleFilter, setOverviewScheduleFilter] = useState("ALL");
@@ -660,12 +668,15 @@ export default function UserDashboard() {
   });
   const [submittingSuggestion, setSubmittingSuggestion] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const [toastMsg, setToastMsg] = useState(null);
   const [profileForm, setProfileForm] = useState({
     full_name: user?.full_name || "",
     phone: user?.phone || "",
     department: user?.department || "",
     academic_year: user?.academic_year || "",
+    avatar_url: user?.avatar_url || user?.profile_image || "",
   });
 
   const showToast = (text, type = "success") => {
@@ -698,13 +709,22 @@ export default function UserDashboard() {
         phone: latestUser.phone || "",
         department: latestUser.department || "",
         academic_year: latestUser.academic_year || "",
+        avatar_url: latestUser.avatar_url || latestUser.profile_image || "",
       });
+      setAvatarError(false);
     }
   };
 
   useEffect(() => {
     refreshData();
   }, []);
+
+  // Reset edit mode when navigating away from profile
+  useEffect(() => {
+    if (tab !== "profile") {
+      setIsEditingProfile(false);
+    }
+  }, [tab]);
 
   const handleToggleRegister = async (ev) => {
     try {
@@ -841,18 +861,95 @@ export default function UserDashboard() {
     }
   };
 
+  const handleStartProfileEdit = () => {
+    const current = fullProfile || user || {};
+    setProfileForm({
+      full_name: current.full_name || "",
+      phone: current.phone || "",
+      department: current.department || "",
+      academic_year: current.academic_year || "",
+      avatar_url: current.avatar_url || current.profile_image || "",
+    });
+    setAvatarError(false);
+    setIsEditingProfile(true);
+  };
+
+  const handleCancelProfileEdit = () => {
+    const current = fullProfile || user || {};
+    setProfileForm({
+      full_name: current.full_name || "",
+      phone: current.phone || "",
+      department: current.department || "",
+      academic_year: current.academic_year || "",
+      avatar_url: current.avatar_url || current.profile_image || "",
+    });
+    setAvatarError(false);
+    setIsEditingProfile(false);
+  };
+
+  const handleAvatarFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      showToast("Please select a valid image file (PNG, JPG, WEBP).", "error");
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("Image size must be under 2 MB.", "error");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarError(false);
+        setProfileForm((prev) => ({
+          ...prev,
+          avatar_url: reader.result,
+        }));
+        showToast("Profile photo selected. Click 'Save Changes' to apply.");
+      }
+    };
+    reader.onerror = () => {
+      showToast("Could not read the selected image.", "error");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarError(false);
+    setProfileForm((prev) => ({
+      ...prev,
+      avatar_url: "",
+    }));
+  };
+
   const handleProfileSave = async (e) => {
     e.preventDefault();
+    if (!isEditingProfile) return;
     try {
       setSavingProfile(true);
       await authApi.updateMe({
-        ...profileForm,
+        full_name: profileForm.full_name,
+        phone: profileForm.phone,
+        department: profileForm.department,
         academic_year: profileForm.academic_year
           ? Number(profileForm.academic_year)
           : null,
+        avatar_url: profileForm.avatar_url || null,
+        profile_image: profileForm.avatar_url || null,
       });
       await refreshData();
+      setIsEditingProfile(false);
       showToast("Member profile updated successfully.");
+    } catch (err) {
+      showToast(
+        err.response?.data?.message || "Failed to update member profile.",
+        "error"
+      );
     } finally {
       setSavingProfile(false);
     }
@@ -870,6 +967,9 @@ export default function UserDashboard() {
   ];
 
   const activeUser = fullProfile || user || {};
+  const displayedAvatar = isEditingProfile
+    ? profileForm.avatar_url
+    : activeUser?.avatar_url || activeUser?.profile_image;
 
   return (
     <BentoLayout
@@ -912,6 +1012,30 @@ export default function UserDashboard() {
           .overview-events-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
+        }
+        .profile-field-card {
+          background: #f8fafc;
+          border: 1px solid rgba(15, 23, 42, 0.06);
+          border-radius: 14px;
+          padding: 0.9rem 1rem;
+          transition: all 0.2s ease;
+        }
+        .profile-field-card:hover {
+          background: #ffffff;
+          border-color: rgba(239, 68, 68, 0.22);
+          box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.12);
+          transform: translateY(-1px);
+        }
+        .profile-input-locked {
+          background-color: #f1f5f9 !important;
+          color: #64748b !important;
+          border-color: rgba(15, 23, 42, 0.08) !important;
+          cursor: not-allowed !important;
+        }
+        .profile-input-active {
+          background-color: #ffffff !important;
+          border-color: rgba(239, 68, 68, 0.45) !important;
+          box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
         }
       `}</style>
 
@@ -2224,15 +2348,30 @@ export default function UserDashboard() {
         </div>
       )}
 
-      {/* TAB 8: COMPLETE MEMBER PROFILE */}
+      {/* TAB 8: ENHANCED MEMBER PROFILE WITH EDIT IMAGE & EDIT MODE TOGGLE */}
       {tab === "profile" && (
         <div className="space-y-6">
+          {/* Hidden File Input for Avatar Upload */}
+          <input
+            ref={avatarFileInputRef}
+            type="file"
+            accept="image/png, image/jpeg, image/webp, image/gif"
+            onChange={handleAvatarFileChange}
+            style={{ display: "none" }}
+          />
+
+          {/* Enhanced Profile Hero Card */}
           <div
             style={{
-              background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
+              position: "relative",
+              overflow: "hidden",
+              background:
+                "linear-gradient(135deg, #0f172a 0%, #1e293b 62%, #291519 100%)",
               color: "#ffffff",
-              borderRadius: 20,
-              padding: "1.6rem",
+              borderRadius: 22,
+              padding: "1.75rem",
+              border: "1px solid rgba(239, 68, 68, 0.25)",
+              boxShadow: "0 20px 40px -15px rgba(15, 23, 42, 0.28)",
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
@@ -2240,46 +2379,117 @@ export default function UserDashboard() {
               gap: "1.25rem",
             }}
           >
-            <div className="flex items-center gap-4">
-              {activeUser?.avatar_url || activeUser?.profile_image ? (
-                <img
-                  src={activeUser.avatar_url || activeUser.profile_image}
-                  alt={activeUser.full_name}
-                  style={{
-                    width: 68,
-                    height: 68,
-                    borderRadius: 18,
-                    objectFit: "cover",
-                    border: "2px solid #ef4444",
-                  }}
-                />
-              ) : (
-                <div
-                  style={{
-                    width: 68,
-                    height: 68,
-                    borderRadius: 18,
-                    background: "#ef4444",
-                    color: "#ffffff",
-                    fontSize: "1.4rem",
-                    fontWeight: 800,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {(activeUser?.full_name || "EC")
-                    .split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()}
-                </div>
-              )}
+            {/* Subtle decorative glow */}
+            <div
+              style={{
+                position: "absolute",
+                top: -60,
+                right: -60,
+                width: 200,
+                height: 200,
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, rgba(239,68,68,0.22) 0%, transparent 70%)",
+                pointerEvents: "none",
+              }}
+            />
+
+            <div className="flex items-center gap-4 relative z-10">
+              {/* Avatar with Interactive Edit Overlay */}
+              <div
+                onClick={() => {
+                  if (isEditingProfile) {
+                    avatarFileInputRef.current?.click();
+                  }
+                }}
+                title={
+                  isEditingProfile
+                    ? "Click to change profile picture"
+                    : "Click 'Edit Profile' to change photo"
+                }
+                style={{
+                  position: "relative",
+                  width: 78,
+                  height: 78,
+                  flexShrink: 0,
+                  cursor: isEditingProfile ? "pointer" : "default",
+                }}
+              >
+                {displayedAvatar && !avatarError ? (
+                  <img
+                    src={displayedAvatar}
+                    alt={activeUser?.full_name || "Member Avatar"}
+                    onError={() => setAvatarError(true)}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 20,
+                      objectFit: "cover",
+                      border: "2.5px solid #ef4444",
+                      boxShadow: "0 10px 24px -6px rgba(239, 68, 68, 0.45)",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: 20,
+                      background:
+                        "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
+                      color: "#ffffff",
+                      fontSize: "1.55rem",
+                      fontWeight: 800,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: "0 10px 24px -6px rgba(239, 68, 68, 0.45)",
+                      border: "2px solid rgba(255,255,255,0.2)",
+                    }}
+                  >
+                    {(activeUser?.full_name || "EC")
+                      .split(" ")
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </div>
+                )}
+
+                {isEditingProfile && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      avatarFileInputRef.current?.click();
+                    }}
+                    aria-label="Change Profile Image"
+                    style={{
+                      position: "absolute",
+                      bottom: -6,
+                      right: -6,
+                      width: 30,
+                      height: 30,
+                      borderRadius: 999,
+                      background: "#ef4444",
+                      color: "#ffffff",
+                      border: "2.5px solid #0f172a",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer",
+                      boxShadow: "0 4px 12px rgba(0, 0, 0, 0.35)",
+                    }}
+                  >
+                    <Camera size={14} />
+                  </button>
+                )}
+              </div>
 
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl font-bold m-0">
+                  <h2 className="text-xl font-extrabold m-0 tracking-tight">
                     {activeUser?.full_name}
                   </h2>
                   <span className="tag-red capitalize">
@@ -2295,44 +2505,112 @@ export default function UserDashboard() {
                         activeUser?.is_card_active !== false
                           ? "#34d399"
                           : "#fca5a5",
-                      padding: "0.2rem 0.6rem",
+                      border:
+                        activeUser?.is_card_active !== false
+                          ? "1px solid rgba(16,185,129,0.35)"
+                          : "1px solid rgba(239,68,68,0.35)",
+                      padding: "0.2rem 0.65rem",
                       borderRadius: 999,
                       fontSize: "0.68rem",
                       fontWeight: 700,
                     }}
                   >
                     {activeUser?.is_card_active !== false
-                      ? "PASS ACTIVE"
-                      : "PASS INACTIVE"}
+                      ? "● PASS ACTIVE"
+                      : "● PASS INACTIVE"}
                   </span>
                 </div>
-                <p className="text-xs text-slate-300 mt-1">
+                <p className="text-xs text-slate-300 mt-1.5">
                   {activeUser?.email} •{" "}
                   {activeUser?.department || "Department Not Set"}
                   {activeUser?.academic_year
                     ? ` (Year ${activeUser.academic_year})`
                     : ""}
                 </p>
-                <div className="text-xs font-mono text-slate-400 mt-1">
-                  Card: {activeUser?.virtual_card_number || "N/A"} • Enrollment:{" "}
-                  {activeUser?.enrollment_no || "N/A"}
+                <div className="text-xs font-mono text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+                  <span>Card: {activeUser?.virtual_card_number || "N/A"}</span>
+                  <span>•</span>
+                  <span>Enrollment: {activeUser?.enrollment_no || "N/A"}</span>
                 </div>
               </div>
             </div>
 
-            <button
-              onClick={() => setTab("virtual-id")}
-              className="btn-cmd-primary"
-            >
-              <IdCard size={15} /> View & Download ID
-            </button>
+            <div className="flex items-center gap-2.5 flex-wrap relative z-10">
+              {!isEditingProfile ? (
+                <button
+                  type="button"
+                  onClick={handleStartProfileEdit}
+                  style={{
+                    background: "rgba(255, 255, 255, 0.12)",
+                    color: "#ffffff",
+                    border: "1px solid rgba(255, 255, 255, 0.25)",
+                    borderRadius: 11,
+                    padding: "0.58rem 1rem",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <Pencil size={14} /> Edit Profile
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCancelProfileEdit}
+                  style={{
+                    background: "rgba(239, 68, 68, 0.2)",
+                    color: "#fca5a5",
+                    border: "1px solid rgba(239, 68, 68, 0.45)",
+                    borderRadius: 11,
+                    padding: "0.58rem 1rem",
+                    fontSize: "0.78rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <X size={14} /> Cancel Editing
+                </button>
+              )}
+
+              <button
+                onClick={() => setTab("virtual-id")}
+                className="btn-cmd-primary"
+              >
+                <IdCard size={15} /> View & Download ID
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left 2 Columns: Complete Member Record */}
             <div className="lg:col-span-2 space-y-6">
-              <div className="stream-section p-5">
-                <h3 className="stream-title mb-4">Complete Member Record</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div
+                className="stream-section p-5"
+                style={{
+                  borderRadius: 18,
+                  boxShadow: "0 10px 30px -15px rgba(15, 23, 42, 0.08)",
+                }}
+              >
+                <div
+                  className="flex items-center justify-between pb-3 mb-4"
+                  style={{ borderBottom: "1px solid rgba(15, 23, 42, 0.06)" }}
+                >
+                  <div>
+                    <h3 className="stream-title m-0">Complete Member Record</h3>
+                    <p className="text-xs text-slate-500 mt-0.5 m-0">
+                      Official E-Club & PIERC membership registry details
+                    </p>
+                  </div>
+                  <span className="tag-neutral">Verified Member</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {[
                     {
                       icon: User,
@@ -2396,21 +2674,25 @@ export default function UserDashboard() {
                   ].map((item) => {
                     const Icon = item.icon;
                     return (
-                      <div
-                        key={item.label}
-                        style={{
-                          background: "#f8fafc",
-                          border: "1px solid rgba(15, 23, 42, 0.06)",
-                          borderRadius: 12,
-                          padding: "0.85rem 1rem",
-                        }}
-                      >
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                          <Icon size={13} color="#ef4444" />
+                      <div key={item.label} className="profile-field-card">
+                        <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
+                          <span
+                            style={{
+                              width: 24,
+                              height: 24,
+                              borderRadius: 7,
+                              background: "rgba(239, 68, 68, 0.1)",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <Icon size={12} color="#ef4444" />
+                          </span>
                           <span>{item.label}</span>
                         </div>
                         <div
-                          className={`text-sm font-bold mt-1 ${
+                          className={`text-sm font-bold text-slate-900 mt-2 ${
                             item.mono ? "font-mono" : ""
                           }`}
                         >
@@ -2421,20 +2703,22 @@ export default function UserDashboard() {
                   })}
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mt-4">
+                {/* Engagement Metrics Strip */}
+                <div className="grid grid-cols-3 gap-3.5 mt-5">
                   <div
                     style={{
-                      background: "#fff5f5",
-                      border: "1px solid rgba(239, 68, 68, 0.2)",
-                      borderRadius: 12,
-                      padding: "0.85rem",
+                      background:
+                        "linear-gradient(135deg, #fff5f5 0%, #ffe4e6 100%)",
+                      border: "1px solid rgba(239, 68, 68, 0.25)",
+                      borderRadius: 14,
+                      padding: "1rem 0.85rem",
                       textAlign: "center",
                     }}
                   >
-                    <div className="text-xs text-slate-500 font-semibold">
+                    <div className="text-xs text-slate-600 font-semibold">
                       Events Attended
                     </div>
-                    <div className="text-xl font-extrabold text-slate-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                       {activeUser?.events_attended_count ??
                         attendance.totalAttended ??
                         0}
@@ -2442,33 +2726,35 @@ export default function UserDashboard() {
                   </div>
                   <div
                     style={{
-                      background: "#f8fafc",
+                      background:
+                        "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
                       border: "1px solid rgba(15, 23, 42, 0.08)",
-                      borderRadius: 12,
-                      padding: "0.85rem",
+                      borderRadius: 14,
+                      padding: "1rem 0.85rem",
                       textAlign: "center",
                     }}
                   >
-                    <div className="text-xs text-slate-500 font-semibold">
+                    <div className="text-xs text-slate-600 font-semibold">
                       Registered Events
                     </div>
-                    <div className="text-xl font-extrabold text-slate-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                       {registeredEventIds.size}
                     </div>
                   </div>
                   <div
                     style={{
-                      background: "#f8fafc",
-                      border: "1px solid rgba(15, 23, 42, 0.08)",
-                      borderRadius: 12,
-                      padding: "0.85rem",
+                      background:
+                        "linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)",
+                      border: "1px solid rgba(245, 158, 11, 0.28)",
+                      borderRadius: 14,
+                      padding: "1rem 0.85rem",
                       textAlign: "center",
                     }}
                   >
-                    <div className="text-xs text-slate-500 font-semibold flex items-center justify-center gap-1">
-                      <Award size={12} color="#ef4444" /> Leadership Score
+                    <div className="text-xs text-slate-700 font-semibold flex items-center justify-center gap-1">
+                      <Award size={13} color="#d97706" /> Leadership Score
                     </div>
-                    <div className="text-xl font-extrabold text-slate-900 mt-1">
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">
                       {activeUser?.leadership_score ?? 0}
                     </div>
                   </div>
@@ -2495,80 +2781,289 @@ export default function UserDashboard() {
               </div>
             </div>
 
+            {/* Right Column: Locked/Editable Personal Details Panel */}
             <div>
               <form
                 onSubmit={handleProfileSave}
                 className="stream-section p-5 space-y-4"
+                style={{
+                  borderRadius: 18,
+                  border: isEditingProfile
+                    ? "1.5px solid rgba(239, 68, 68, 0.45)"
+                    : "1px solid rgba(15, 23, 42, 0.08)",
+                  boxShadow: isEditingProfile
+                    ? "0 16px 36px -14px rgba(239, 68, 68, 0.18)"
+                    : "0 10px 30px -15px rgba(15, 23, 42, 0.08)",
+                  transition: "all 0.25s ease",
+                }}
               >
-                <div>
-                  <h3 className="stream-title">Edit Personal Details</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Update your display name, contact number, and academic info.
-                  </p>
+                <div
+                  className="flex items-start justify-between gap-2 pb-3"
+                  style={{ borderBottom: "1px solid rgba(15, 23, 42, 0.06)" }}
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="stream-title m-0">Personal Details</h3>
+                      {isEditingProfile ? (
+                        <span
+                          style={{
+                            background: "rgba(239, 68, 68, 0.12)",
+                            color: "#dc2626",
+                            fontSize: "0.65rem",
+                            fontWeight: 800,
+                            padding: "0.18rem 0.55rem",
+                            borderRadius: 999,
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          Editing
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            background: "#f1f5f9",
+                            color: "#475569",
+                            fontSize: "0.65rem",
+                            fontWeight: 700,
+                            padding: "0.18rem 0.55rem",
+                            borderRadius: 999,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                          }}
+                        >
+                          <Lock size={10} /> Locked
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1 m-0">
+                      {isEditingProfile
+                        ? "Update your photo or details and click Save Changes."
+                        : "Click Edit Profile to modify your photo & details."}
+                    </p>
+                  </div>
+
+                  {!isEditingProfile && (
+                    <button
+                      type="button"
+                      onClick={handleStartProfileEdit}
+                      className="btn-cmd-primary"
+                      style={{
+                        padding: "0.42rem 0.78rem",
+                        fontSize: "0.74rem",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Pencil size={13} /> Edit
+                    </button>
+                  )}
+                </div>
+
+                {/* Profile Image Editor Block */}
+                <div
+                  style={{
+                    background: isEditingProfile ? "#fffafa" : "#f8fafc",
+                    border: isEditingProfile
+                      ? "1px dashed rgba(239, 68, 68, 0.45)"
+                      : "1px solid rgba(15, 23, 42, 0.08)",
+                    borderRadius: 14,
+                    padding: "0.85rem",
+                  }}
+                >
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    Profile Photo
+                  </label>
+
+                  <div className="flex items-center gap-3">
+                    {displayedAvatar && !avatarError ? (
+                      <img
+                        src={displayedAvatar}
+                        alt="Preview"
+                        onError={() => setAvatarError(true)}
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 12,
+                          objectFit: "cover",
+                          border: "1.5px solid #ef4444",
+                          flexShrink: 0,
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 12,
+                          background: "#0f172a",
+                          color: "#ffffff",
+                          fontSize: "0.95rem",
+                          fontWeight: 800,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {(activeUser?.full_name || "EC")
+                          .split(" ")
+                          .map((n) => n[0])
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase()}
+                      </div>
+                    )}
+
+                    <div className="flex-1 min-w-0">
+                      {isEditingProfile ? (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => avatarFileInputRef.current?.click()}
+                            className="btn-cmd-dark"
+                            style={{
+                              padding: "0.38rem 0.7rem",
+                              fontSize: "0.72rem",
+                            }}
+                          >
+                            <Upload size={12} /> Upload Photo
+                          </button>
+
+                          {profileForm.avatar_url && (
+                            <button
+                              type="button"
+                              onClick={handleRemoveAvatar}
+                              className="btn-cmd-ghost"
+                              style={{
+                                padding: "0.38rem 0.65rem",
+                                fontSize: "0.72rem",
+                                color: "#dc2626",
+                                borderColor: "rgba(239, 68, 68, 0.3)",
+                              }}
+                            >
+                              <Trash2 size={12} /> Remove
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-xs text-slate-500">
+                          {displayedAvatar
+                            ? "Custom profile photo active"
+                            : "Default initials avatar"}
+                        </div>
+                      )}
+                      <div className="text-[11px] text-slate-400 mt-1">
+                        PNG, JPG or WEBP • Max 2 MB
+                      </div>
+                    </div>
+                  </div>
+
+                  {isEditingProfile && (
+                    <div className="mt-2.5">
+                      <input
+                        type="url"
+                        value={
+                          profileForm.avatar_url?.startsWith("data:")
+                            ? ""
+                            : profileForm.avatar_url || ""
+                        }
+                        onChange={(e) => {
+                          setAvatarError(false);
+                          setProfileForm({
+                            ...profileForm,
+                            avatar_url: e.target.value,
+                          });
+                        }}
+                        className="w-full profile-input-active"
+                        style={{ fontSize: "0.75rem", padding: "0.45rem 0.65rem" }}
+                        placeholder="Or paste image URL (https://...)"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                     Full Name
                   </label>
                   <input
                     value={profileForm.full_name}
+                    disabled={!isEditingProfile}
                     onChange={(e) =>
                       setProfileForm({
                         ...profileForm,
                         full_name: e.target.value,
                       })
                     }
-                    className="w-full"
+                    className={`w-full ${
+                      isEditingProfile
+                        ? "profile-input-active"
+                        : "profile-input-locked"
+                    }`}
                     placeholder="Full Name"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                     Phone Number
                   </label>
                   <input
                     value={profileForm.phone}
+                    disabled={!isEditingProfile}
                     onChange={(e) =>
                       setProfileForm({ ...profileForm, phone: e.target.value })
                     }
-                    className="w-full"
+                    className={`w-full ${
+                      isEditingProfile
+                        ? "profile-input-active"
+                        : "profile-input-locked"
+                    }`}
                     placeholder="+91 XXXXX XXXXX"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                     Department
                   </label>
                   <input
                     value={profileForm.department}
+                    disabled={!isEditingProfile}
                     onChange={(e) =>
                       setProfileForm({
                         ...profileForm,
                         department: e.target.value,
                       })
                     }
-                    className="w-full"
+                    className={`w-full ${
+                      isEditingProfile
+                        ? "profile-input-active"
+                        : "profile-input-locked"
+                    }`}
                     placeholder="e.g., B.Tech CSE"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                     Academic Year
                   </label>
                   <select
                     value={profileForm.academic_year}
+                    disabled={!isEditingProfile}
                     onChange={(e) =>
                       setProfileForm({
                         ...profileForm,
                         academic_year: e.target.value,
                       })
                     }
-                    className="w-full"
+                    className={`w-full ${
+                      isEditingProfile
+                        ? "profile-input-active"
+                        : "profile-input-locked"
+                    }`}
                   >
                     <option value="">Select Year</option>
                     <option value="1">1st Year</option>
@@ -2579,14 +3074,36 @@ export default function UserDashboard() {
                   </select>
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={savingProfile}
-                  className="btn-cmd-dark w-full"
-                >
-                  <Save size={14} />{" "}
-                  {savingProfile ? "Saving..." : "Save Changes"}
-                </button>
+                {!isEditingProfile ? (
+                  <button
+                    type="button"
+                    onClick={handleStartProfileEdit}
+                    className="btn-cmd-dark w-full"
+                  >
+                    <Pencil size={14} /> Edit Profile
+                  </button>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      disabled={savingProfile}
+                      onClick={handleCancelProfileEdit}
+                      className="btn-cmd-ghost w-full"
+                      style={{ justifyContent: "center" }}
+                    >
+                      <RotateCcw size={14} /> Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingProfile}
+                      className="btn-cmd-primary w-full"
+                      style={{ justifyContent: "center" }}
+                    >
+                      <Save size={14} />{" "}
+                      {savingProfile ? "Saving..." : "Save Changes"}
+                    </button>
+                  </div>
+                )}
               </form>
             </div>
           </div>
