@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cdnUrl } from "../utils/cdnUrl";
-import "../styles/AboutSection.css";
+import "../styles/aboutSection.css";
 
 // Filmstrip images served directly from Supabase WebP CDN
 const basePhotos = [
