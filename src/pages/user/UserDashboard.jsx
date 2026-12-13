@@ -37,7 +37,7 @@ import VirtualIdCard from "../../components/VirtualIdCard";
 import QrScanner from "../../components/QrScanner";
 
 import eclubLogo from "../../assets/eclub_logo.png";
-import piercLogo from "../../assets/pierc.svg";
+import piercLogo from "../../assets/PIERC.svg";
 
 const DEFAULT_EVENT_BANNERS = {
   workshop:
