@@ -67,7 +67,7 @@ export default function JoinClub() {
 
     if (!form.avatar_url) {
       setError(
-        "Please upload your portrait photo for the E-Club Virtual ID card."
+        "Please upload your portrait photo"
       );
       return;
     }
