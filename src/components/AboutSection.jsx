@@ -58,7 +58,7 @@ const inspirationData = {
   imageAlt: "Jay Sudani — CEO PIERC",
 };
 
-function StatCounter({ target, suffix = "", start, delay = 0, duration = 1600 }) {
+function StatCounter({ target, suffix = "", start, delay = 0, duration = 1800 }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -73,11 +73,14 @@ function StatCounter({ target, suffix = "", start, delay = 0, duration = 1600 })
         const elapsed = timestamp - startTime;
         const progress = Math.min(elapsed / duration, 1);
 
+        // Ease-out quartic curve for crisp deceleration into the final number
         const eased = 1 - Math.pow(1 - progress, 4);
         setCount(Math.round(eased * target));
 
         if (progress < 1) {
           rafId = requestAnimationFrame(step);
+        } else {
+          setCount(target);
         }
       };
 
@@ -91,10 +94,10 @@ function StatCounter({ target, suffix = "", start, delay = 0, duration = 1600 })
   }, [start, target, delay, duration]);
 
   return (
-    <>
+    <span className={`stat-counter-num ${start ? "is-counting" : ""}`}>
       {count}
       {suffix}
-    </>
+    </span>
   );
 }
 
@@ -111,6 +114,25 @@ export default function AboutSection() {
   const timelineRef = useRef(null);
   const philosophyRef = useRef(null);
   const inspirationRef = useRef(null);
+
+  // Reliable IntersectionObserver trigger for the timeline impact counters
+  useEffect(() => {
+    const el = timelineRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTimelineVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setMounted(true));
@@ -131,7 +153,7 @@ export default function AboutSection() {
 
       if (timelineRef.current) {
         const rect = timelineRef.current.getBoundingClientRect();
-        if (rect.top < vh * 0.85) {
+        if (rect.top < vh * 0.88) {
           setTimelineVisible(true);
         }
       }
@@ -229,7 +251,7 @@ export default function AboutSection() {
                     target={stat.target}
                     suffix={stat.suffix}
                     start={timelineVisible}
-                    delay={idx * 110}
+                    delay={idx * 120}
                   />
                 </strong>
                 <span className="about-stat-label">{stat.label}</span>

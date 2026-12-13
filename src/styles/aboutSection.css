@@ -237,6 +237,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+.stat-counter-num {
+  display: inline-block;
+  transform: scale(0.92);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stat-counter-num.is-counting {
+  transform: scale(1);
+}
+
 .about-stat-label {
   display: block;
   margin-top: 8px;
@@ -954,33 +964,28 @@
     height: 240px;
   }
 
-  .size-tall { width: 170px; }
-  .size-medium { width: 155px; }
-  .size-short { width: 145px; }
+  .size-tall {
+    width: 170px;
+  }
 
-  .about-timeline {
-    padding: 36px 16px;
+  .size-medium {
+    width: 155px;
+  }
+
+  .size-short {
+    width: 145px;
   }
 
   .about-stats-row {
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
   .about-stat-card {
-    padding: 20px 10px;
+    padding: 24px 16px;
   }
 
-  .philo-statement {
-    font-size: 1.65rem;
-  }
-
-  .philo-cta-btn {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .about-inspiration-quote {
-    font-size: 15.5px;
-    line-height: 1.62;
+  .about-arrow {
+    transform: rotate(90deg);
   }
 }
