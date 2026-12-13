@@ -53,7 +53,7 @@ const inspirationData = {
   name: "Mr. Jay Sudani",
   role: "CEO PIERC",
   quote:
-    "Vadodara Start-up Festival is here to achieve just that by providing a platform to network and learn from the leading Entrepreneurs and Mentors. It empowers entrepreneurship qualities as well as knowledge about start-ups in students and gives opportunities to new entrepreneurs.",
+    "Mr. Jay Sudani, CEO of PIERC, is our inspiration and a driving force behind our vision of building an entrepreneurial mindset among students. His vision of creating opportunities for aspiring entrepreneurs motivates us to establish a community where students with innovative ideas, creative thinking, and a passion for startups can come together. Through E-Club, we aim to provide a platform where students can connect, collaborate, learn from experienced entrepreneurs and mentors, develop essential entrepreneurial skills, and transform their ideas into real-world ventures. We believe that every great startup begins with an idea, and our goal is to empower students to take that first step towards becoming future entrepreneurs and innovators.",
   image: inspirationImg,
   imageAlt: "Jay Sudani — CEO PIERC",
 };

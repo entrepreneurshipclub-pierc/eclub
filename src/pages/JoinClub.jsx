@@ -173,9 +173,9 @@ export default function JoinClub() {
                     ID Card Portrait Photo{" "}
                     <strong style={{ color: "#ef4444" }}>*</strong>
                   </span>
-                  <p className="ec-auth-photo-hint">
+                  {/* <p className="ec-auth-photo-hint">
                     Front-facing portrait photo for your Virtual ID Card.
-                  </p>
+                  </p> */}
                   <label className="ec-auth-upload-trigger">
                     <Upload size={13} />
                     <span>

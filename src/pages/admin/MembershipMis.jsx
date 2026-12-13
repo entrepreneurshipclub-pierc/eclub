@@ -16,11 +16,80 @@ import {
   Award,
   ShieldCheck,
   Clock,
+  Camera,
+  Upload,
 } from "lucide-react";
 import { adminApi, teamApi, attendanceApi } from "../../services/api";
 import { exportToExcel, exportToCSV, exportToPDF } from "../../utils/exportData";
+import { cdnUrl } from "../../utils/cdnUrl";
 
 const MEMBERSHIP_TYPES = ["member", "lead", "IIC coordinator", "founder"];
+
+function MemberAvatar({ member, size = 38, onClick }) {
+  const [imgError, setImgError] = useState(false);
+  const rawAvatar = member?.avatar_url || member?.avatarUrl || "";
+  const resolvedSrc = rawAvatar
+    ? rawAvatar.startsWith("data:") || rawAvatar.startsWith("http")
+      ? rawAvatar
+      : cdnUrl(rawAvatar)
+    : "";
+
+  const initials = (member?.full_name || "EC")
+    .split(" ")
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  if (resolvedSrc && !imgError) {
+    return (
+      <img
+        src={resolvedSrc}
+        alt={member?.full_name || "Member"}
+        onClick={onClick}
+        onError={() => setImgError(true)}
+        loading="lazy"
+        decoding="async"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: "50%",
+          objectFit: "cover",
+          flexShrink: 0,
+          border: "1.5px solid rgba(15, 23, 42, 0.12)",
+          cursor: onClick ? "pointer" : "default",
+          background: "#f1f5f9",
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      onClick={onClick}
+      aria-label={member?.full_name || "Member initials"}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "linear-gradient(135deg, #0f172a 0%, #334155 100%)",
+        color: "#ffffff",
+        fontWeight: 700,
+        fontSize: Math.round(size * 0.36),
+        letterSpacing: "0.02em",
+        cursor: onClick ? "pointer" : "default",
+        userSelect: "none",
+      }}
+    >
+      {initials}
+    </div>
+  );
+}
 
 export default function MembershipMis({ globalSearch = "" }) {
   const [members, setMembers] = useState([]);
@@ -35,6 +104,7 @@ export default function MembershipMis({ globalSearch = "" }) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
   const [editingMember, setEditingMember] = useState(null);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
 
   const [newMember, setNewMember] = useState({
     full_name: "",
@@ -127,6 +197,31 @@ export default function MembershipMis({ globalSearch = "" }) {
     }
   };
 
+  const handleEditPhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxSize = 480;
+        const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setEditingMember((prev) => ({
+          ...prev,
+          avatar_url: canvas.toDataURL("image/jpeg", 0.82),
+        }));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleEditSave = async (e) => {
     e.preventDefault();
     if (!editingMember) return;
@@ -141,6 +236,7 @@ export default function MembershipMis({ globalSearch = "" }) {
       system_role: editingMember.system_role,
       is_card_active: editingMember.is_card_active,
       admin_remarks: editingMember.admin_remarks,
+      ...(editingMember.avatar_url ? { avatar_url: editingMember.avatar_url } : {}),
     });
     setEditingMember(null);
   };
@@ -235,7 +331,10 @@ export default function MembershipMis({ globalSearch = "" }) {
         </div>
 
         {/* Search & Multi-Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-4" style={{ borderTop: "1px solid rgba(15,23,42,0.06)" }}>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-4"
+          style={{ borderTop: "1px solid rgba(15,23,42,0.06)" }}
+        >
           <input
             type="text"
             placeholder="Filter name, email, card, enrollment..."
@@ -355,9 +454,18 @@ export default function MembershipMis({ globalSearch = "" }) {
             {filteredMembers.map((m) => (
               <tr key={m.id}>
                 <td>
-                  <div className="font-bold text-sm">{m.full_name}</div>
-                  <div className="text-xs text-slate-500 font-mono">
-                    {m.virtual_card_number} • {m.email}
+                  <div className="flex items-center gap-2.5">
+                    <MemberAvatar
+                      member={m}
+                      size={38}
+                      onClick={() => setSelectedMember(m)}
+                    />
+                    <div>
+                      <div className="font-bold text-sm">{m.full_name}</div>
+                      <div className="text-xs text-slate-500 font-mono">
+                        {m.virtual_card_number} • {m.email}
+                      </div>
+                    </div>
                   </div>
                 </td>
 
@@ -451,7 +559,7 @@ export default function MembershipMis({ globalSearch = "" }) {
         </table>
       </div>
 
-      {/* COMPLETE MEMBER DOSSIER MODAL (All Info + Events Attended) */}
+      {/* COMPLETE MEMBER DOSSIER MODAL (All Info + Portrait + Events Attended) */}
       {selectedMember && (
         <div
           style={{
@@ -477,7 +585,7 @@ export default function MembershipMis({ globalSearch = "" }) {
               boxShadow: "0 25px 50px -12px rgba(0,0,0,0.25)",
             }}
           >
-            {/* Dark Header */}
+            {/* Dark Header with Member Portrait */}
             <div
               style={{
                 background: "linear-gradient(135deg, #0f172a 0%, #1e293b 100%)",
@@ -485,30 +593,78 @@ export default function MembershipMis({ globalSearch = "" }) {
                 padding: "1.4rem 1.6rem",
                 display: "flex",
                 justifyContent: "space-between",
-                alignItems: "flex-start",
+                alignItems: "center",
+                gap: "1rem",
               }}
             >
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-xl font-bold m-0">{selectedMember.full_name}</h3>
-                  <span className="tag-red capitalize">{selectedMember.membership_type}</span>
-                  <span
-                    style={{
-                      background: selectedMember.is_card_active ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)",
-                      color: selectedMember.is_card_active ? "#34d399" : "#fca5a5",
-                      padding: "0.2rem 0.55rem",
-                      borderRadius: 999,
-                      fontSize: "0.68rem",
-                      fontWeight: 700,
+              <div className="flex items-center gap-4 min-w-0">
+                <div
+                  style={{
+                    borderRadius: "50%",
+                    padding: 2,
+                    background: "rgba(255,255,255,0.22)",
+                    flexShrink: 0,
+                  }}
+                >
+                  <MemberAvatar
+                    member={selectedMember}
+                    size={64}
+                    onClick={() => {
+                      const src = selectedMember.avatar_url || selectedMember.avatarUrl;
+                      if (src) setPreviewPhoto({ src, name: selectedMember.full_name });
                     }}
-                  >
-                    {selectedMember.is_card_active ? "PASS ACTIVE" : "PASS INACTIVE"}
-                  </span>
+                  />
                 </div>
-                <p className="text-xs text-slate-300 mt-1 font-mono">
-                  {selectedMember.virtual_card_number} • Enrollment: {selectedMember.enrollment_no || "N/A"}
-                </p>
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-xl font-bold m-0">{selectedMember.full_name}</h3>
+                    <span className="tag-red capitalize">{selectedMember.membership_type}</span>
+                    <span
+                      style={{
+                        background: selectedMember.is_card_active
+                          ? "rgba(16,185,129,0.2)"
+                          : "rgba(239,68,68,0.2)",
+                        color: selectedMember.is_card_active ? "#34d399" : "#fca5a5",
+                        padding: "0.2rem 0.55rem",
+                        borderRadius: 999,
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                      }}
+                    >
+                      {selectedMember.is_card_active ? "PASS ACTIVE" : "PASS INACTIVE"}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 mt-1 font-mono">
+                    {selectedMember.virtual_card_number} • Enrollment:{" "}
+                    {selectedMember.enrollment_no || "N/A"}
+                  </p>
+                  {(selectedMember.avatar_url || selectedMember.avatarUrl) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewPhoto({
+                          src: selectedMember.avatar_url || selectedMember.avatarUrl,
+                          name: selectedMember.full_name,
+                        })
+                      }
+                      style={{
+                        background: "none",
+                        border: "none",
+                        padding: 0,
+                        marginTop: 4,
+                        color: "#93c5fd",
+                        fontSize: "0.7rem",
+                        cursor: "pointer",
+                        textDecoration: "underline",
+                      }}
+                    >
+                      Click photo to enlarge
+                    </button>
+                  )}
+                </div>
               </div>
+
               <button
                 onClick={() => setSelectedMember(null)}
                 style={{ background: "none", border: "none", color: "#fff", cursor: "pointer" }}
@@ -569,7 +725,14 @@ export default function MembershipMis({ globalSearch = "" }) {
               </div>
 
               {selectedMember.admin_remarks && (
-                <div style={{ background: "#fefce8", border: "1px solid #fde047", borderRadius: 12, padding: "0.8rem" }}>
+                <div
+                  style={{
+                    background: "#fefce8",
+                    border: "1px solid #fde047",
+                    borderRadius: 12,
+                    padding: "0.8rem",
+                  }}
+                >
                   <div className="text-xs font-bold text-amber-800">Admin Remarks</div>
                   <p className="text-xs text-amber-900 mt-1 m-0">{selectedMember.admin_remarks}</p>
                 </div>
@@ -579,7 +742,8 @@ export default function MembershipMis({ globalSearch = "" }) {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-bold text-sm flex items-center gap-1.5 m-0">
-                    <Calendar size={15} color="#ef4444" /> Events Attended ({memberAttendedEvents.length})
+                    <Calendar size={15} color="#ef4444" /> Events Attended (
+                    {memberAttendedEvents.length})
                   </h4>
                   {memberAttendedEvents.length > 0 && (
                     <button
@@ -670,11 +834,46 @@ export default function MembershipMis({ globalSearch = "" }) {
             }}
             className="space-y-3"
           >
-            <div className="flex justify-between items-center pb-2" style={{ borderBottom: "1px solid rgba(15,23,42,0.08)" }}>
+            <div
+              className="flex justify-between items-center pb-2"
+              style={{ borderBottom: "1px solid rgba(15,23,42,0.08)" }}
+            >
               <h3 className="font-bold text-base m-0">Update Member Profile</h3>
-              <button type="button" onClick={() => setEditingMember(null)} style={{ background: "none", border: "none", cursor: "pointer" }}>
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                style={{ background: "none", border: "none", cursor: "pointer" }}
+              >
                 <X size={18} />
               </button>
+            </div>
+
+            {/* Member Photo Preview & Update */}
+            <div
+              className="flex items-center gap-3 p-3 rounded-xl"
+              style={{ background: "#f8fafc", border: "1px solid rgba(15,23,42,0.06)" }}
+            >
+              <MemberAvatar member={editingMember} size={52} />
+              <div className="flex-1">
+                <div className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                  <Camera size={13} color="#ef4444" /> Virtual ID Portrait
+                </div>
+                <p className="text-xs text-slate-500 m-0 mt-0.5">
+                  Replace member ID card photo if blurry or missing.
+                </p>
+              </div>
+              <label
+                className="btn-cmd-ghost"
+                style={{ padding: "0.35rem 0.7rem", fontSize: "0.72rem", cursor: "pointer" }}
+              >
+                <Upload size={13} /> Change Photo
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg, image/webp"
+                  onChange={handleEditPhotoChange}
+                  style={{ display: "none" }}
+                />
+              </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -687,7 +886,9 @@ export default function MembershipMis({ globalSearch = "" }) {
               <input
                 placeholder="Enrollment No"
                 value={editingMember.enrollment_no || ""}
-                onChange={(e) => setEditingMember({ ...editingMember, enrollment_no: e.target.value })}
+                onChange={(e) =>
+                  setEditingMember({ ...editingMember, enrollment_no: e.target.value })
+                }
               />
               <input
                 placeholder="Phone"
@@ -701,7 +902,9 @@ export default function MembershipMis({ globalSearch = "" }) {
               />
               <select
                 value={editingMember.academic_year || ""}
-                onChange={(e) => setEditingMember({ ...editingMember, academic_year: e.target.value })}
+                onChange={(e) =>
+                  setEditingMember({ ...editingMember, academic_year: e.target.value })
+                }
               >
                 <option value="">Academic Year</option>
                 <option value="1">Year 1</option>
@@ -722,7 +925,9 @@ export default function MembershipMis({ globalSearch = "" }) {
               </select>
               <select
                 value={editingMember.membership_type}
-                onChange={(e) => setEditingMember({ ...editingMember, membership_type: e.target.value })}
+                onChange={(e) =>
+                  setEditingMember({ ...editingMember, membership_type: e.target.value })
+                }
               >
                 {MEMBERSHIP_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -742,13 +947,19 @@ export default function MembershipMis({ globalSearch = "" }) {
               <input
                 placeholder="Admin Remarks"
                 value={editingMember.admin_remarks || ""}
-                onChange={(e) => setEditingMember({ ...editingMember, admin_remarks: e.target.value })}
+                onChange={(e) =>
+                  setEditingMember({ ...editingMember, admin_remarks: e.target.value })
+                }
                 className="sm:col-span-2"
               />
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditingMember(null)} className="btn-cmd-ghost">
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                className="btn-cmd-ghost"
+              >
                 Cancel
               </button>
               <button type="submit" className="btn-cmd-primary">
@@ -756,6 +967,63 @@ export default function MembershipMis({ globalSearch = "" }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* FULL-SIZE PHOTO LIGHTBOX */}
+      {previewPhoto && (
+        <div
+          onClick={() => setPreviewPhoto(null)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15, 23, 42, 0.8)",
+            backdropFilter: "blur(6px)",
+            zIndex: 70,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "1.5rem",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: "#ffffff",
+              borderRadius: 18,
+              padding: "0.75rem",
+              maxWidth: 420,
+              width: "100%",
+              boxShadow: "0 25px 50px -12px rgba(0,0,0,0.4)",
+            }}
+          >
+            <div className="flex items-center justify-between px-2 pb-2">
+              <span className="font-bold text-sm text-slate-900">{previewPhoto.name}</span>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                style={{ background: "none", border: "none", cursor: "pointer" }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <img
+              src={
+                previewPhoto.src.startsWith("data:") || previewPhoto.src.startsWith("http")
+                  ? previewPhoto.src
+                  : cdnUrl(previewPhoto.src)
+              }
+              alt={previewPhoto.name}
+              style={{
+                width: "100%",
+                maxHeight: "65vh",
+                objectFit: "contain",
+                borderRadius: 12,
+                background: "#f8fafc",
+              }}
+            />
+          </div>
         </div>
       )}
     </div>
