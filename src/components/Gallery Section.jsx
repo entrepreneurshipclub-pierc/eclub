@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { cdnUrl } from "../utils/cdnUrl";
 import "../styles/GallerySection.css";
 
-// Strike hero photos served from Supabase WebP CDN
 const HERO_STRIKE_CARDS = [
   {
     id: "hero-1",
@@ -46,7 +45,6 @@ const HERO_STRIKE_CARDS = [
   },
 ];
 
-// 3x2 Showcase Grid photos served from Supabase WebP CDN
 const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-1",
@@ -107,8 +105,20 @@ export default function GallerySection() {
   const [introInView, setIntroInView] = useState(false);
   const [gridInView, setGridInView] = useState(false);
   const [selectedCard, setSelectedCard] = useState(null);
+  const [loadedTiles, setLoadedTiles] = useState({});
 
-  // Trigger 1: Split "GALLERY" wordmark + photo strike animation
+  // Warm browser image cache after initial page idle so images are ready before scroll
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      [...HERO_STRIKE_CARDS, ...SHOWCASE_GRID_ITEMS].forEach((item) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = item.src;
+      });
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
@@ -120,14 +130,13 @@ export default function GallerySection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.22 }
+      { threshold: 0.15, rootMargin: "200px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Trigger 2: Transition paragraph reveal
   useEffect(() => {
     const el = introRef.current;
     if (!el) return;
@@ -139,14 +148,13 @@ export default function GallerySection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Trigger 3: 3x2 Showcase Grid staggered reveal animation
   useEffect(() => {
     const el = gridRef.current;
     if (!el) return;
@@ -158,14 +166,13 @@ export default function GallerySection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1, rootMargin: "250px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  // Close lightbox on Escape key
   useEffect(() => {
     if (!selectedCard) return;
     const onKeyDown = (e) => {
@@ -177,7 +184,7 @@ export default function GallerySection() {
 
   return (
     <section className="gallery-wrapper" id="gallery">
-      {/* PART 1: 100% VIEWPORT SPLIT "GALLERY" STRIKE HERO */}
+      {/* PART 1: SPLIT "GALLERY" STRIKE HERO */}
       <div
         ref={heroRef}
         className={`gallery-hero ${heroInView ? "is-inview" : ""}`}
@@ -210,7 +217,7 @@ export default function GallerySection() {
                   src={card.src}
                   alt={card.alt}
                   className="gallery-card-img"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
                   draggable="false"
                 />
@@ -221,7 +228,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* PART 2: EDITORIAL PARAGRAPH BETWEEN HERO & 3x2 GRID */}
+      {/* PART 2: EDITORIAL PARAGRAPH */}
       <div
         ref={introRef}
         className={`gallery-intro-band ${introInView ? "is-inview" : ""}`}
@@ -236,7 +243,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* PART 3: 3x2 EDITORIAL PHOTO GRID WITH STAGGERED REVEAL */}
+      {/* PART 3: 3x2 EDITORIAL PHOTO GRID */}
       <div
         ref={gridRef}
         className={`gallery-grid-band ${gridInView ? "is-inview" : ""}`}
@@ -256,8 +263,15 @@ export default function GallerySection() {
                   src={item.src}
                   alt={item.alt}
                   className="gallery-tile-img"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
+                  onLoad={() =>
+                    setLoadedTiles((prev) => ({ ...prev, [item.id]: true }))
+                  }
+                  style={{
+                    opacity: loadedTiles[item.id] ? 1 : 0,
+                    transition: "opacity 0.35s ease",
+                  }}
                   draggable="false"
                 />
               </div>
