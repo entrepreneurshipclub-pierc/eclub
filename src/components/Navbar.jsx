@@ -9,8 +9,8 @@ import eclubLogo from "../assets/eclub_logo.png";
 const NAV_LINKS = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Initiatives", href: "#initiatives" },
-  { label: "Community", href: "#community" },
+  { label: "Why Us", href: "#why-us" },
+  { label: "Gallery", href: "#gallery" },
   { label: "Contact", href: "#contact" },
 ];
 

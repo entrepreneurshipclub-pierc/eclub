@@ -13,27 +13,27 @@ const footerColumns = [
   {
     heading: "Club",
     links: [
-      { label: "Initiatives", href: "#initiatives" },
+      // { label: "Initiatives", href: "#initiatives" },
       { label: "Our Inspiration", href: "#inspiration" },
-      { label: "Events & Sprints", href: "#events" },
-      { label: "Join Cohort", href: "#join" },
+      // { label: "Events & Sprints", href: "#events" },
+      { label: "Join Club", href: "/join" },
     ],
   },
   {
     heading: "Resources",
     links: [
-      { label: "Startup Guide", href: "#guide" },
-      { label: "PIERC Incubation", href: "#pierc" },
-      { label: "Contact us", href: "#contact" },
+      // { label: "Startup Guide", href: "#guide" },
+      { label: "PIERC Incubation", href: "https://pierc.org/" },
+      // { label: "Contact us", href: "#contact" },
     ],
   },
   {
     heading: "Social",
     links: [
-      { label: "Instagram", href: "https://instagram.com", external: true },
-      { label: "LinkedIn", href: "https://linkedin.com", external: true },
-      { label: "X (Twitter)", href: "https://x.com", external: true },
-      { label: "YouTube", href: "https://youtube.com", external: true },
+      { label: "Instagram", href: "https://www.instagram.com/eclub.pierc/", external: true },
+      // { label: "LinkedIn", href: "https://linkedin.com", external: true },
+      // { label: "X (Twitter)", href: "https://x.com", external: true },
+      // { label: "YouTube", href: "https://youtube.com", external: true },
     ],
   },
 ];
