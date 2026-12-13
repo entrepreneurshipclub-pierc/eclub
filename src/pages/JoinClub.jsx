@@ -176,6 +176,9 @@ export default function JoinClub() {
                   {/* <p className="ec-auth-photo-hint">
                     Front-facing portrait photo for your Virtual ID Card.
                   </p> */}
+
+
+                  
                   
                   <label className="ec-auth-upload-trigger">
                     <Upload size={13} />
