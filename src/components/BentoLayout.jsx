@@ -1,6 +1,8 @@
 import { Search, LogOut, ArrowLeft, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import eclubLogo from "../assets/eclub_logo.png";
+import { cdnUrl } from "../utils/cdnUrl";
+
+const eclubLogoUrl = cdnUrl("assets/eclub_logo.png");
 
 export default function BentoLayout({
   railMenu,
@@ -38,18 +40,20 @@ export default function BentoLayout({
               </button>
             )}
             <img
-  src={eclubLogo}
-  alt="E-Club Logo"
-  style={{
-    height: "54px",
-    width: "auto",
-    maxWidth: "120px",
-    objectFit: "contain",
-    display: "block",
-  }}
-/>
+              src={eclubLogoUrl}
+              alt="E-Club Logo"
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+              style={{
+                height: "54px",
+                width: "auto",
+                maxWidth: "120px",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
             <div className="cmd-breadcrumb">
-              {/* <span>E-Club</span> */}
               <span>/</span>
               <strong>{currentSection}</strong>
             </div>
@@ -63,8 +67,14 @@ export default function BentoLayout({
 
         <div className="cmd-actions">
           {setSearchTerm && (
-            <div className="cmd-search-wrap" style={{ position: "relative", display: "flex", alignItems: "center" }}>
-              <Search size={14} style={{ position: "absolute", left: 11, color: "#64748b", pointerEvents: "none" }} />
+            <div
+              className="cmd-search-wrap"
+              style={{ position: "relative", display: "flex", alignItems: "center" }}
+            >
+              <Search
+                size={14}
+                style={{ position: "absolute", left: 11, color: "#64748b", pointerEvents: "none" }}
+              />
               <input
                 type="text"
                 placeholder={searchPlaceholder}
@@ -95,12 +105,6 @@ export default function BentoLayout({
               )}
             </div>
           )}
-
-          {/* {ctaLabel && (
-            <button onClick={onCtaClick} className="btn-cmd-dark">
-              {CtaIcon && <CtaIcon size={14} />} {ctaLabel}
-            </button>
-          )} */}
         </div>
       </header>
 

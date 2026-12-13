@@ -17,6 +17,8 @@ export default function Hero({ startAnimation = false }) {
     });
 
     let rafId = null;
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
     const handleMouseMove = (e) => {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
@@ -29,12 +31,17 @@ export default function Hero({ startAnimation = false }) {
       });
     };
 
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    if (!isTouchDevice) {
+      window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    }
+
     return () => {
       cancelAnimationFrame(timer);
       if (rafId) cancelAnimationFrame(rafId);
       if (launchTimerRef.current) clearTimeout(launchTimerRef.current);
-      window.removeEventListener("mousemove", handleMouseMove);
+      if (!isTouchDevice) {
+        window.removeEventListener("mousemove", handleMouseMove);
+      }
     };
   }, [startAnimation]);
 
@@ -68,7 +75,7 @@ export default function Hero({ startAnimation = false }) {
 
       {/* Main Typography + Overlapping Die-Cut Stickers */}
       <div className="hero-stage">
-        {/* Sticker 1: Top-Left Primary Red Pill (Stationary) */}
+        {/* Sticker 1: Top-Left Primary Red Pill */}
         <div className="sticker sticker-top-left" aria-hidden="true">
           <div className="sticker-inner">Campus hub</div>
         </div>
@@ -130,7 +137,7 @@ export default function Hero({ startAnimation = false }) {
           </span>
         </h1>
 
-        {/* Sticker 3: Bottom-Left Royal Blue Starburst (Stationary) */}
+        {/* Sticker 3: Bottom-Left Royal Blue Starburst */}
         <div className="sticker sticker-bottom-left" aria-hidden="true">
           <div className="sticker-inner starburst-inner">
             <svg viewBox="0 0 120 120" className="starburst-bg">
@@ -153,7 +160,7 @@ export default function Hero({ startAnimation = false }) {
           </div>
         </div>
 
-        {/* Sticker 4: Bottom-Right Red-to-Black Pill (Stationary) */}
+        {/* Sticker 4: Bottom-Right Red-to-Black Pill */}
         <div className="sticker sticker-bottom-right" aria-hidden="true">
           <div className="sticker-inner">Student-led</div>
         </div>

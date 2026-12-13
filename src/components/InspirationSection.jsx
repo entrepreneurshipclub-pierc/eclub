@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { cdnUrl } from "../utils/cdnUrl";
 import "../styles/inspirationSection.css";
-import jaySudaniImg from "../assets/jay-sudani.png";
+
+const defaultJaySudaniImg = cdnUrl("assets/jay-sudani.png");
 
 export default function InspirationSection({
   kicker = "Our Inspiration",
   name = "Jay Sudani",
   role = "CEO PIERC",
   quote = "Vadodara Start-up Festival is here to achieve just that by providing a platform to network and learn from the leading Entrepreneurs and Mentors. It empowers entrepreneurship qualities as well as knowledge about start-ups in students and gives opportunities to new entrepreneurs.",
-  imageSrc = jaySudaniImg,
+  imageSrc = defaultJaySudaniImg,
   imageAlt = "Jay Sudani — CEO PIERC",
 }) {
   const sectionRef = useRef(null);
@@ -55,10 +57,11 @@ export default function InspirationSection({
           {/* Right Column: Flush-Right Portrait */}
           <div className="inspiration-media">
             <img
-              src={imageSrc}
+              src={cdnUrl(imageSrc)}
               alt={imageAlt}
               className="inspiration-portrait"
               loading="lazy"
+              decoding="async"
               draggable="false"
             />
           </div>

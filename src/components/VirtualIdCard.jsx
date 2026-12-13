@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { RotateCw, Download, CreditCard, ShieldCheck } from "lucide-react";
 import { toPng } from "html-to-image";
 import { authApi } from "../services/api";
+import { cdnUrl } from "../utils/cdnUrl";
 
-import eclubLogo from "../assets/eclub_logo.png";
 import piercLogo from "../assets/pierc.svg";
+
+const eclubLogo = cdnUrl("assets/eclub_logo.png");
 
 function InstagramGlyph({ size = 14, color = "currentColor" }) {
   return (
@@ -117,7 +119,7 @@ export default function VirtualIdCard() {
     );
   }
 
-  const photoSrc = card.avatarUrl || card.avatar_url || "";
+  const photoSrc = cdnUrl(card.avatarUrl || card.avatar_url || "");
 
   const roleLabel = (
     card.team && card.team !== "Unassigned"

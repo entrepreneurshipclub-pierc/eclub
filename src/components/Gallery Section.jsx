@@ -1,25 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { cdnUrl } from "../utils/cdnUrl";
 import "../styles/GallerySection.css";
 
-// Strike hero photos (replace with your actual eClub event photos)
-import gal1 from "../assets/image3.png";
-import gal2 from "../assets/image4.png";
-import gal3 from "../assets/image6.png";
-import gal4 from "../assets/image7.png";
-import gal5 from "../assets/image6.png";
-
-// 3x2 Showcase Grid photos (replace with your actual eClub archive photos)
-import grid1 from "../assets/image8.png";
-import grid2 from "../assets/image9.png";
-import grid3 from "../assets/image10.png";
-import grid4 from "../assets/image11.png";
-import grid5 from "../assets/image12.png";
-import grid6 from "../assets/image13.png";
-
+// Strike hero photos served from Supabase WebP CDN
 const HERO_STRIKE_CARDS = [
   {
     id: "hero-1",
-    src: gal1,
+    src: cdnUrl("assets/image3.png"),
     alt: "eClub Founder Sprint Session",
     caption: "Founder Ideation Sprint",
     category: "WORKSHOP",
@@ -29,7 +16,7 @@ const HERO_STRIKE_CARDS = [
   },
   {
     id: "hero-2",
-    src: gal2,
+    src: cdnUrl("assets/image4.png"),
     alt: "Campus Startup Showcase",
     caption: "Campus Startup Showcase",
     category: "DEMO DAY",
@@ -37,19 +24,9 @@ const HERO_STRIKE_CARDS = [
     tilt: "-12deg",
     delay: "0.62s",
   },
-//   {
-//     id: "hero-3",
-//     src: gal3,
-//     alt: "Keynote & Mentorship Talk",
-//     caption: "Keynote & Mentorship",
-//     category: "SPEAKER",
-//     slot: "center",
-//     tilt: "4deg",
-//     delay: "0.82s",
-//   },
   {
     id: "hero-4",
-    src: gal4,
+    src: cdnUrl("assets/image7.png"),
     alt: "Community Builders Meetup",
     caption: "Community Builders Meetup",
     category: "COMMUNITY",
@@ -59,7 +36,7 @@ const HERO_STRIKE_CARDS = [
   },
   {
     id: "hero-5",
-    src: gal5,
+    src: cdnUrl("assets/image6.png"),
     alt: "Vadodara Startup Festival",
     caption: "Vadodara Startup Festival",
     category: "FLAGSHIP",
@@ -69,11 +46,12 @@ const HERO_STRIKE_CARDS = [
   },
 ];
 
+// 3x2 Showcase Grid photos served from Supabase WebP CDN
 const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-1",
     index: "01",
-    src: grid1,
+    src: cdnUrl("assets/image8.png"),
     alt: "Student Founders Portrait",
     caption: "Founders Cohort '26",
     category: "COMMUNITY",
@@ -81,7 +59,7 @@ const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-2",
     index: "02",
-    src: grid2,
+    src: cdnUrl("assets/image9.png"),
     alt: "Innovation Lab Architecture",
     caption: "PIERC Innovation Hub",
     category: "CAMPUS",
@@ -89,7 +67,7 @@ const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-3",
     index: "03",
-    src: grid3,
+    src: cdnUrl("assets/image10.png"),
     alt: "Design Thinking & Product Structure",
     caption: "Product Design Sprint",
     category: "WORKSHOP",
@@ -97,7 +75,7 @@ const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-4",
     index: "04",
-    src: grid4,
+    src: cdnUrl("assets/image11.png"),
     alt: "Parul University Campus Outdoors",
     caption: "Campus Open-Air Pitch",
     category: "EVENTS",
@@ -105,7 +83,7 @@ const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-5",
     index: "05",
-    src: grid5,
+    src: cdnUrl("assets/image12.png"),
     alt: "Minimalist Strategy Whiteboard",
     caption: "Zero-to-One Blueprint",
     category: "INCUBATION",
@@ -113,7 +91,7 @@ const SHOWCASE_GRID_ITEMS = [
   {
     id: "grid-6",
     index: "06",
-    src: grid6,
+    src: cdnUrl("assets/image13.png"),
     alt: "Visionary Builder Spotlight",
     caption: "Builder Spotlight Series",
     category: "LEADERS",
@@ -199,9 +177,7 @@ export default function GallerySection() {
 
   return (
     <section className="gallery-wrapper" id="gallery">
-      {/* =========================================================
-          PART 1: 100% VIEWPORT SPLIT "GALLERY" STRIKE HERO
-         ========================================================= */}
+      {/* PART 1: 100% VIEWPORT SPLIT "GALLERY" STRIKE HERO */}
       <div
         ref={heroRef}
         className={`gallery-hero ${heroInView ? "is-inview" : ""}`}
@@ -235,6 +211,7 @@ export default function GallerySection() {
                   alt={card.alt}
                   className="gallery-card-img"
                   loading="lazy"
+                  decoding="async"
                   draggable="false"
                 />
                 <span className="gallery-card-badge">{card.caption}</span>
@@ -244,9 +221,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* =========================================================
-          PART 2: EDITORIAL PARAGRAPH BETWEEN HERO & 3x2 GRID
-         ========================================================= */}
+      {/* PART 2: EDITORIAL PARAGRAPH BETWEEN HERO & 3x2 GRID */}
       <div
         ref={introRef}
         className={`gallery-intro-band ${introInView ? "is-inview" : ""}`}
@@ -261,9 +236,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* =========================================================
-          PART 3: 3x2 EDITORIAL PHOTO GRID WITH STAGGERED REVEAL
-         ========================================================= */}
+      {/* PART 3: 3x2 EDITORIAL PHOTO GRID WITH STAGGERED REVEAL */}
       <div
         ref={gridRef}
         className={`gallery-grid-band ${gridInView ? "is-inview" : ""}`}
@@ -284,6 +257,7 @@ export default function GallerySection() {
                   alt={item.alt}
                   className="gallery-tile-img"
                   loading="lazy"
+                  decoding="async"
                   draggable="false"
                 />
               </div>
@@ -299,9 +273,7 @@ export default function GallerySection() {
         </div>
       </div>
 
-      {/* =========================================================
-          LIGHTBOX MODAL (SHARED BY HERO & 3x2 GRID)
-         ========================================================= */}
+      {/* LIGHTBOX MODAL */}
       {selectedCard && (
         <div
           className="gallery-lightbox"
@@ -326,6 +298,7 @@ export default function GallerySection() {
               src={selectedCard.src}
               alt={selectedCard.alt}
               className="gallery-lightbox-img"
+              decoding="async"
             />
             <div className="gallery-lightbox-meta">
               {selectedCard.category && (

@@ -1,28 +1,21 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { cdnUrl } from "../utils/cdnUrl";
 import "../styles/AboutSection.css";
 
-// Filmstrip images
-import strip1 from "../assets/image12.png";
-import strip2 from "../assets/image2.png";
-import strip3 from "../assets/image3.png";
-import strip4 from "../assets/image4.png";
-import strip5 from "../assets/image7.png";
-import strip6 from "../assets/image6.png";
-
-// Philosophy image (left 100vh showcase)
-import philoWorkshopImg from "../assets/image5.png";
-
-// Our Inspiration portrait
-import inspirationImg from "../assets/jay-sir1.jpeg";
-
+// Filmstrip images served directly from Supabase WebP CDN
 const basePhotos = [
-  { src: strip1, alt: "Club ideation workshop", size: "tall" },
-  { src: strip2, alt: "Founders roundtable", size: "short" },
-  { src: strip3, alt: "Collaborative sprint", size: "tall" },
-  { src: strip4, alt: "Community auditorium session", size: "medium" },
-  { src: strip5, alt: "Startup pitch showcase", size: "tall" },
-  { src: strip6, alt: "Student builders meetup", size: "short" },
+  { src: cdnUrl("assets/image12.png"), alt: "Club ideation workshop", size: "tall" },
+  { src: cdnUrl("assets/image2.png"), alt: "Founders roundtable", size: "short" },
+  { src: cdnUrl("assets/image3.png"), alt: "Collaborative sprint", size: "tall" },
+  { src: cdnUrl("assets/image4.png"), alt: "Community auditorium session", size: "medium" },
+  { src: cdnUrl("assets/image7.png"), alt: "Startup pitch showcase", size: "tall" },
+  { src: cdnUrl("assets/image6.png"), alt: "Student builders meetup", size: "short" },
 ];
+
+// Philosophy & Inspiration images from Supabase WebP CDN
+const philoWorkshopImg = cdnUrl("assets/image5.png");
+const inspirationImg = cdnUrl("assets/jay-sir1.jpeg");
 
 // Repeated twice so the horizontal filmstrip spans 100% of the viewport width with zero right-side gap
 const filmstripPhotos = [...basePhotos, ...basePhotos].map((item, idx) => ({
@@ -31,10 +24,10 @@ const filmstripPhotos = [...basePhotos, ...basePhotos].map((item, idx) => ({
 }));
 
 const timelineStats = [
-  { target: 500, suffix: "+", label: "Active Members" },
-  { target: 100, suffix: "+", label: "Workshops & Events" },
+  { target: 250, suffix: "+", label: "Active Members" },
+  { target: 10, suffix: "+", label: "Workshops & Events" },
   { target: 50, suffix: "+", label: "Startups Incubated" },
-  { target: 200, suffix: "+", label: "Mentors & Alumni" },
+  { target: 50, suffix: "+", label: "Mentors" },
 ];
 
 const philosophyPillars = [
@@ -126,7 +119,6 @@ export default function AboutSection() {
       const vh = window.innerHeight;
       const vw = window.innerWidth;
 
-      // 1. Hero title + horizontal filmstrip glide inside 100svh frame
       if (heroRef.current) {
         const rect = heroRef.current.getBoundingClientRect();
         const sectionScrolled = Math.max(0, -rect.top);
@@ -137,7 +129,6 @@ export default function AboutSection() {
         setStripShift(-Math.min(stripEnterProgress * 0.34, maxShift));
       }
 
-      // 2. Timeline reveal + trigger stat counters
       if (timelineRef.current) {
         const rect = timelineRef.current.getBoundingClientRect();
         if (rect.top < vh * 0.85) {
@@ -145,7 +136,6 @@ export default function AboutSection() {
         }
       }
 
-      // 3. Philosophy reveal + left-photo parallax
       if (philosophyRef.current) {
         const rect = philosophyRef.current.getBoundingClientRect();
         if (rect.top < vh * 0.82) {
@@ -155,7 +145,6 @@ export default function AboutSection() {
         setPhiloProgress(Math.max(-0.5, Math.min(0.5, raw - 0.5)));
       }
 
-      // 4. Our Inspiration reveal
       if (inspirationRef.current) {
         const rect = inspirationRef.current.getBoundingClientRect();
         if (rect.top < vh * 0.82) {
@@ -208,7 +197,9 @@ export default function AboutSection() {
                   src={item.src}
                   alt={item.alt}
                   className="about-strip-img"
-                  loading="lazy"
+                  loading={idx < 6 ? "eager" : "lazy"}
+                  decoding={idx < 6 ? "sync" : "async"}
+                  fetchPriority={idx < 4 ? "high" : "low"}
                   draggable="false"
                 />
               </div>
@@ -257,7 +248,6 @@ export default function AboutSection() {
         className={`about-philosophy ${philoVisible ? "is-inview" : ""}`}
       >
         <div className="philo-container">
-          {/* Top Statement Header */}
           <div className="philo-header">
             <div className="philo-kicker-row">
               <span className="about-kicker">OUR PHILOSOPHY</span>
@@ -273,7 +263,6 @@ export default function AboutSection() {
             </h2>
           </div>
 
-          {/* 3-Column Pillars Grid */}
           <div className="philo-pillars-grid">
             {philosophyPillars.map((pillar, idx) => (
               <div
@@ -288,7 +277,6 @@ export default function AboutSection() {
             ))}
           </div>
 
-          {/* 100vh Single Left-Image Stage */}
           <div className="philo-visual-stage">
             <div
               className="philo-media-primary"
@@ -302,10 +290,10 @@ export default function AboutSection() {
                   alt="Club Workshop Session"
                   className="about-section-img"
                   loading="lazy"
+                  decoding="async"
                   draggable="false"
                 />
               </div>
-              {/* <span className="philo-img-caption">01 — IDEATION & WORKSHOPS</span> */}
             </div>
 
             <div className="philo-stage-right">
@@ -319,10 +307,10 @@ export default function AboutSection() {
                   collaboration. Step into a community of student builders,
                   mentors, and founders turning bold concepts into reality.
                 </p>
-                <a href="#join" className="about-red-cta philo-cta-btn">
+                <Link to="/join" className="about-red-cta philo-cta-btn">
                   <span>Join The Club</span>
                   <span className="philo-btn-arrow" aria-hidden="true">↗</span>
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -355,6 +343,7 @@ export default function AboutSection() {
                 alt={inspirationData.imageAlt}
                 className="about-inspiration-portrait"
                 loading="lazy"
+                decoding="async"
                 draggable="false"
               />
             </div>

@@ -66,11 +66,11 @@
 }
 
 /* =========================================================
-   1. ABOUT HERO + SEAMLESS SKYLINE FILMSTRIP (100% SCREEN)
+1. ABOUT HERO + SEAMLESS SKYLINE FILMSTRIP
    ========================================================= */
 .about-hero {
   height: calc(100svh - var(--nav-h));
-  min-height: 560px;
+  min-height: 540px;
   padding: clamp(28px, 5vh, 56px) 0 0;
   background: #ffffff;
   display: flex;
@@ -83,9 +83,9 @@
 
 .about-hero-title {
   margin: auto 0;
-  padding: 0 16px clamp(24px, 4vh, 44px);
+  padding: 0 16px clamp(20px, 3.5vh, 40px);
   font-family: "Oswald", "Anton", "Impact", "Inter", sans-serif;
-  font-size: clamp(54px, 8.2vw, 124px);
+  font-size: clamp(48px, 8.2vw, 124px);
   font-weight: 900;
   letter-spacing: -0.02em;
   line-height: 0.95;
@@ -100,7 +100,7 @@
 
 .about-strip-viewport {
   width: 100%;
-  height: clamp(280px, 52vh, 480px);
+  height: clamp(260px, 50vh, 460px);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -162,14 +162,14 @@
 }
 
 /* =========================================================
-   2. TIMELINE & IMPACT METRICS (100% SCREEN FRAME)
+2. TIMELINE & IMPACT METRICS
    ========================================================= */
 .about-timeline {
   min-height: calc(100svh - var(--nav-h));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(36px, 5vh, 72px) clamp(20px, 4vw, 48px);
+  padding: clamp(44px, 6vh, 72px) clamp(20px, 4vw, 48px);
   background: #ffffff;
   box-sizing: border-box;
 }
@@ -246,11 +246,11 @@
 }
 
 /* =========================================================
-   3. PHILOSOPHY SECTION — EDITORIAL & 100VH LEFT IMAGE
+3. PHILOSOPHY SECTION — EDITORIAL & 100VH LEFT IMAGE
    ========================================================= */
 .about-philosophy {
   position: relative;
-  padding: clamp(2.5rem, 4.5vw, 4rem) clamp(1.5rem, 5vw, 4rem) clamp(1rem, 2vw, 1.75rem);
+  padding: clamp(2.5rem, 4.5vw, 4rem) clamp(1.25rem, 5vw, 4rem) clamp(1rem, 2vw, 1.75rem);
   background: #ffffff;
   color: var(--black);
   overflow: hidden;
@@ -264,7 +264,7 @@
 /* Header & Large Editorial Statement */
 .philo-header {
   max-width: 980px;
-  margin-bottom: clamp(3.5rem, 6vw, 5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
   opacity: 0;
   transform: translate3d(0, 32px, 0);
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
@@ -280,7 +280,7 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .philo-kicker-line {
@@ -301,7 +301,7 @@
   margin: 0;
   max-width: 24ch;
   font-family: "Playfair Display", "Instrument Serif", "Georgia", serif;
-  font-size: clamp(2.1rem, 4.2vw, 3.65rem);
+  font-size: clamp(1.85rem, 4.2vw, 3.65rem);
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.02em;
@@ -335,12 +335,12 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.75rem;
-  margin-bottom: clamp(3rem, 5.5vw, 4.75rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .philo-pillar-card {
   position: relative;
-  padding: 2rem 1.75rem;
+  padding: 1.85rem 1.6rem;
   border-top: 1px solid #d4d4d2;
   border-bottom: 1px solid #ececea;
   background: var(--white);
@@ -368,12 +368,12 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--red);
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .philo-pillar-title {
-  margin: 0 0 0.75rem;
-  font-size: 1.15rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -382,7 +382,7 @@
 
 .philo-pillar-desc {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1.65;
   color: #5c5c5c;
 }
@@ -391,8 +391,8 @@
 .philo-visual-stage {
   height: 100svh;
   max-height: 100vh;
-  min-height: 560px;
-  padding: clamp(1.5rem, 3vh, 2.5rem) 0 0.5rem;
+  min-height: 540px;
+  padding: clamp(1.25rem, 3vh, 2.5rem) 0 0.5rem;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
@@ -447,15 +447,15 @@
 }
 
 .philo-cta-box {
-  padding: clamp(1.75rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
   border-left: 2px solid var(--red);
   background: var(--white);
   border-radius: 0 14px 14px 0;
 }
 
 .philo-stage-heading {
-  margin: 0.75rem 0 1.1rem;
-  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  margin: 0.75rem 0 1rem;
+  font-size: clamp(1.45rem, 2.4vw, 2.15rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -464,8 +464,8 @@
 }
 
 .philo-cta-copy {
-  margin: 0 0 1.75rem;
-  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  margin: 0 0 1.65rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
   line-height: 1.65;
   color: #525252;
 }
@@ -485,14 +485,14 @@
 }
 
 /* =========================================================
-   4. OUR INSPIRATION (JAY SUDANI)
+4. OUR INSPIRATION (JAY SUDANI)
    ========================================================= */
 .about-inspiration {
   position: relative;
   width: 100%;
   background: #ffffff;
   color: var(--black);
-  padding: clamp(64px, 8vw, 112px) 0 0;
+  padding: clamp(56px, 8vw, 112px) 0 0;
   overflow-x: clip;
   box-sizing: border-box;
 }
@@ -504,8 +504,8 @@
 }
 
 .about-inspiration-header {
-  padding: 0 clamp(24px, 5vw, 72px);
-  margin-bottom: clamp(20px, 3vw, 36px);
+  padding: 0 clamp(20px, 5vw, 72px);
+  margin-bottom: clamp(18px, 3vw, 36px);
 }
 
 .about-inspiration-header .about-kicker {
@@ -516,12 +516,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 80px);
-  padding-left: clamp(24px, 5vw, 72px);
+  gap: clamp(28px, 5vw, 80px);
+  padding-left: clamp(20px, 5vw, 72px);
 }
 
 .about-inspiration-content {
-  padding: clamp(16px, 3vw, 36px) 0 clamp(56px, 7vw, 96px);
+  padding: clamp(12px, 3vw, 36px) 0 clamp(48px, 7vw, 96px);
   opacity: 0;
   transform: translateY(24px);
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
@@ -535,7 +535,7 @@
 .about-inspiration-name {
   margin: 0 0 10px;
   font-family: "Oswald", "Anton", "Inter", sans-serif;
-  font-size: clamp(44px, 5.4vw, 78px);
+  font-size: clamp(40px, 5.4vw, 78px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -543,7 +543,7 @@
 }
 
 .about-inspiration-role {
-  margin: 0 0 clamp(24px, 3.5vw, 44px);
+  margin: 0 0 clamp(20px, 3.5vw, 44px);
   font-family: "Oswald", "Inter", sans-serif;
   font-size: clamp(14px, 1.25vw, 18px);
   font-weight: 700;
@@ -564,7 +564,7 @@
 
 .about-inspiration-media {
   width: 100%;
-  height: clamp(380px, 46vw, 580px);
+  height: clamp(360px, 46vw, 580px);
   align-self: end;
   overflow: hidden;
   background: var(--white);
@@ -594,13 +594,13 @@
 }
 
 /* =========================================================
-   5. SPLIT-SCREEN TEAM SHOWCASE (SEPARATE SECTION)
+5. SPLIT-SCREEN TEAM SHOWCASE (SEPARATE SECTION)
    ========================================================= */
 .about-team-section {
   position: relative;
   background: var(--white);
   color: var(--black);
-  padding: 96px clamp(24px, 5vw, 72px) 150px;
+  padding: 96px clamp(20px, 5vw, 72px) 150px;
 }
 
 /* Animated Intro Heading & Paragraph Above Team */
@@ -843,12 +843,30 @@
 @media (max-width: 960px) {
   .about-section-wrapper,
   .about-team-section {
-    --nav-h: 76px;
+    --nav-h: 74px;
+  }
+
+  /* Eliminate dead white gap above ABOUT CLUB on tablet/mobile */
+  .about-hero {
+    height: auto;
+    min-height: 0;
+    padding: 48px 0 0;
+    justify-content: flex-start;
+  }
+
+  .about-hero-title {
+    margin: 0 0 28px;
+    padding: 0 16px;
+  }
+
+  .about-timeline {
+    min-height: 0;
+    padding: 48px 20px;
   }
 
   .about-timeline-inner {
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
   }
 
   .about-stats-row {
@@ -864,12 +882,14 @@
   .philo-visual-stage {
     height: auto;
     max-height: none;
+    min-height: 0;
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 2rem;
   }
 
   .philo-media-primary .philo-img-frame {
-    height: 65svh;
+    height: 54svh;
+    min-height: 300px;
   }
 
   .about-inspiration {
@@ -878,8 +898,8 @@
 
   .about-inspiration-grid {
     grid-template-columns: 1fr;
-    padding-right: clamp(24px, 5vw, 72px);
-    gap: 32px;
+    padding-right: clamp(20px, 5vw, 72px);
+    gap: 28px;
   }
 
   .about-inspiration-content {
@@ -887,7 +907,7 @@
   }
 
   .about-inspiration-media {
-    height: clamp(340px, 72vw, 480px);
+    height: clamp(320px, 72vw, 460px);
     border-radius: 12px;
   }
 
@@ -916,15 +936,51 @@
 }
 
 @media (max-width: 600px) {
-  .about-strip-viewport {
-    height: 260px;
+  .about-section-wrapper,
+  .about-team-section {
+    --nav-h: 66px;
   }
 
-  .size-tall { width: 175px; }
-  .size-medium { width: 160px; }
-  .size-short { width: 150px; }
+  .about-hero {
+    padding: 36px 0 0;
+  }
+
+  .about-hero-title {
+    font-size: clamp(44px, 12.5vw, 64px);
+    margin: 0 0 22px;
+  }
+
+  .about-strip-viewport {
+    height: 240px;
+  }
+
+  .size-tall { width: 170px; }
+  .size-medium { width: 155px; }
+  .size-short { width: 145px; }
+
+  .about-timeline {
+    padding: 36px 16px;
+  }
+
+  .about-stats-row {
+    gap: 12px;
+  }
 
   .about-stat-card {
-    padding: 20px 12px;
+    padding: 20px 10px;
+  }
+
+  .philo-statement {
+    font-size: 1.65rem;
+  }
+
+  .philo-cta-btn {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .about-inspiration-quote {
+    font-size: 15.5px;
+    line-height: 1.62;
   }
 }
