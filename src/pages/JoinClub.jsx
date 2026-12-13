@@ -3,11 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { Camera, Upload, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { teamApi } from "../services/api";
-import { cdnUrl } from "../utils/cdnUrl";
 import "../styles/LoginPage.css";
-
-const parulLogo = cdnUrl("assets/parul_logo.png");
-const eclubLogo = cdnUrl("assets/eclub_logo.png");
 
 export default function JoinClub() {
   const { register } = useAuth();
@@ -89,83 +85,38 @@ export default function JoinClub() {
 
   return (
     <div className="ec-auth-viewport">
-      <div className="ec-auth-frame">
-        {/* LEFT BRAND CANVAS: #0B0B0B BLACK + #EF4444 & #2563EB ACCENTS */}
-        <aside className="ec-auth-showcase">
-          <div className="ec-auth-mesh" aria-hidden="true" />
-          <div className="ec-auth-glow-crimson" aria-hidden="true" />
-          <div className="ec-auth-glow-cobalt" aria-hidden="true" />
-
-          {/* Top Logos + Back to Home */}
-          <header className="ec-auth-topbar">
-            <div className="ec-auth-brand-pill">
-              <img
-                src={parulLogo}
-                alt="Parul University"
-                className="ec-auth-brand-logo"
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-              />
-              <span className="ec-auth-brand-sep" aria-hidden="true" />
-              <img
-                src={eclubLogo}
-                alt="Parul University eClub"
-                className="ec-auth-brand-logo"
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-              />
+      <div
+        className="ec-auth-frame"
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          maxWidth: "620px",
+          width: "100%",
+          margin: "0 auto",
+        }}
+      >
+        {/* FORM-ONLY WORKSPACE PANEL */}
+        <main className="ec-auth-workspace" style={{ width: "100%" }}>
+          <div className="ec-auth-box ec-auth-box-wide" style={{ margin: "0 auto" }}>
+            <div style={{ marginBottom: "14px" }}>
+              <Link
+                to="/"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "#52525b",
+                  textDecoration: "none",
+                }}
+              >
+                <span aria-hidden="true">&larr;</span>
+                <span>Back to Home</span>
+              </Link>
             </div>
 
-            <Link to="/" className="ec-auth-return-btn">
-              <span aria-hidden="true">&larr;</span>
-              <span>Back to Home</span>
-            </Link>
-          </header>
-
-          {/* Editorial Headline */}
-          <div className="ec-auth-story">
-            <div className="ec-auth-eyebrow">
-              <span className="ec-auth-pulse" />
-              <span>OFFICIAL MEMBERSHIP &bull; VIRTUAL ID CARD</span>
-            </div>
-
-            <h1 className="ec-auth-headline">
-              JOIN THE
-              <br />
-              <span className="ec-auth-highlight">BUILDERS</span>
-              <br />
-              NETWORK.
-            </h1>
-
-            <p className="ec-auth-subcopy">
-              Claim your official eCLUB Digital ID, join domain squads, check
-              into campus workshops via QR, and collaborate with student
-              founders across Parul University.
-            </p>
-          </div>
-
-          {/* Bottom Metrics Strip */}
-          <footer className="ec-auth-metrics">
-            <div className="ec-auth-metric-box">
-              <strong>500+</strong>
-              <span>Student Builders</span>
-            </div>
-            <div className="ec-auth-metric-box">
-              <strong>50+</strong>
-              <span>Startups Incubated</span>
-            </div>
-            <div className="ec-auth-metric-box">
-              <strong>100+</strong>
-              <span>Founder Sprints</span>
-            </div>
-          </footer>
-        </aside>
-
-        {/* RIGHT WORKSPACE PANEL: REGISTRATION FORM */}
-        <main className="ec-auth-workspace">
-          <div className="ec-auth-box ec-auth-box-wide">
             {/* Top Mode Links: Sign In vs Join E-Club */}
             <div
               className="ec-auth-switcher"
