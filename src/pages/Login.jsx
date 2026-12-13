@@ -92,7 +92,7 @@ export default function Login() {
             <div className="ec-auth-heading">
               <h2>E-Club Portal Login</h2>
               <p>
-                Sign in to access your Member, Team Lead, or Admin dashboard
+                Sign in to access your Member and Team Lead Dashboard
               </p>
             </div>
 
