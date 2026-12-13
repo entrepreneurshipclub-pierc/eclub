@@ -141,8 +141,7 @@ export default function JoinClub() {
             <div className="ec-auth-heading">
               <h2>Join E-Club Membership</h2>
               <p>
-                Complete your builder profile to generate your official E-Club
-                Virtual ID Card
+                Complete your builder profile 
               </p>
             </div>
 
