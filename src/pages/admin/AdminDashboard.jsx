@@ -992,8 +992,8 @@ export default function AdminDashboard() {
                 }
               >
                 <option value="Workshop">Workshop</option>
-                <option value="Seminar">Seminar</option>
-                <option value="Hackathon">Hackathon</option>
+                <option value="Seminar">Masterclass</option>
+                <option value="Hackathon">Signature Talk</option>
                 <option value="Meetup">Meetup</option>
                 <option value="Pitch Competition">Pitch Competition</option>
               </select>
